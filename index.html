@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ruang Belajar Informatika - Kelas 11 SMA</title>
-    <script src="https://tailwindcss.com"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
     <link href="https://googleapis.com" rel="stylesheet">
-    <script src="https://unpkg.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Skulpt Python Compiler CDN -->
     <script src="https://jsdelivr.net"></script>
     <script src="https://jsdelivr.net"></script>
     <script>
@@ -136,7 +140,7 @@ def hitung_rata_rata(daftar_nilai):
     total = sum(daftar_nilai)
     return total / len(daftar_nilai)
 
-nilai_kelas = [80, 92, 76, 88, 95]
+nilai_kelas =
 rata = hitung_rata_rata(nilai_kelas)
 
 print("Daftar Nilai:", nilai_kelas)
@@ -168,4 +172,3 @@ print("Keliling =", keliling, "cm")`
                 <div class="flex flex-wrap items-center gap-2">
                     <select id="python-preset-select" onchange="pythonLab.loadPreset(this.value)" class="bg-slate-700 text-slate-200 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-600 focus:outline-none">
                         <option value="dasar">Contoh 1: Dasar & Loop</option>
-                        <option value="list_fungsi">Contoh 2: Fungsi & List</option>

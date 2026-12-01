@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruang Belajar Informatika - Kelas 11 SMA</title>
+    <!-- Tailwind CSS CDN untuk desain responsif modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono untuk kode pemrograman -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons untuk ikon antarmuka yang bersih -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-600 selection:text-white">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-brand-500/20">
+                    <i data-lucide="cpu" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Ruang Belajar <span class="text-brand-600">Informatika</span></h1>
+                    <p class="text-xs text-slate-500 font-medium">Kurikulum Merdeka • Kelas 11 SMA</p>
+                </div>
+            </div>
+
+            <!-- Navigasi Desktop -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <button onclick="app.navigate('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Beranda</button>
+                <button onclick="app.navigate('materi')" id="nav-materi" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Materi Belajar</button>
+                <button onclick="app.navigate('contoh')" id="nav-contoh" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Contoh & Pembahasan</button>
+                <button onclick="app.navigate('latihan')" id="nav-latihan" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Latihan Soal</button>
+            </nav>
+
+            <!-- Badge Progres & Mobile Menu Button -->
+            <div class="flex items-center gap-2">
+                <div class="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-xl text-xs font-semibold" title="Progres tersimpan otomatis di perangkat">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span id="header-progress-text">0% Selesai</span>
+                </div>
+                <button onclick="app.toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Menu">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <button onclick="app.navigate('home'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
+                <i data-lucide="home" class="w-4 h-4 text-brand-600"></i> Beranda & Progres
+            </button>
+            <button onclick="app.navigate('materi'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
+                <i data-lucide="book-open" class="w-4 h-4 text-brand-600"></i> Materi Lengkap
+            </button>
+            <button onclick="app.navigate('contoh'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-brand-600"></i> Contoh Soal Bertahap
+            </button>
+            <button onclick="app.navigate('latihan'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
+                <i data-lucide="check-square" class="w-4 h-4 text-brand-600"></i> Ujian & Bank Soal (45 Soal)
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== NOTIFIKASI TOAST CUSTOM (PENGGANTI ALERT) ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== MODAL KONFIRMASI CUSTOM ==================== -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon-bg" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 text-sm leading-relaxed mb-6">Apakah Anda yakin?</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Batal</button>
+                <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== KONTEN UTAMA (DINAMIS) ==================== -->
+    <main id="main-content" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- Konten akan dirender oleh JavaScript -->
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-700">Ruang Belajar Informatika SMA Kelas 11</span>
+                <span>•</span>
+                <span>100% Offline-Ready & Tanpa Biaya API</span>
+            </div>
+            <div>
+                Progres tersimpan aman di penyimpanan lokal browser Anda.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== LOGIKA & DATA APLIKASI ==================== -->
+    <script>
+        /**
+         * DATA MATERI INFORMATIKA KELAS 11 SMA (KURIKULUM MERDEKA)
+         * Disusun secara terstruktur agar mudah dipelajari secara mandiri.
+         */
+        const MATERI_DATA = [
+            {
+                id: 'bab-1',
+                bab: 'Bab 1',
+                title: 'Berpikir Komputasional & Strategi Algoritmik',
+                icon: 'brain-circuit',
+                color: 'blue',
+                estimasi: '20 Menit',
+                ringkasan: 'Memahami rekursi, algoritma greedy, pemrograman dinamis dasar, serta analisis kompleksitas waktu (Big-O).',
+                konten: `
+                    <div class="space-y-5 text-slate-700 leading-relaxed">
+                        <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl">
+                            <h4 class="font-bold text-blue-900 mb-1">Tujuan Pembelajaran</h4>
+                            <p class="text-sm text-blue-800">Siswa mampu merancang solusi efisien menggunakan strategi algoritmik (Greedy & Rekursi) serta memahami efisiensi algoritma.</p>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">1. Empat Pilar Berpikir Komputasional</h3>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <li class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-brand-600 block mb-1">Dekomposisi (Decomposition)</span>
+                                <span class="text-sm">Memecah masalah besar dan kompleks menjadi bagian-bagian kecil yang lebih mudah dikelola.</span>
+                            </li>
+                            <li class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-brand-600 block mb-1">Pengenalan Pola (Pattern Recognition)</span>
+                                <span class="text-sm">Mencari kesamaan atau keteraturan di dalam maupun antar masalah untuk memprediksi solusi.</span>
+                            </li>
+                            <li class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-brand-600 block mb-1">Abstraksi (Abstraction)</span>
+                                <span class="text-sm">Menyaring informasi penting dan mengabaikan detail yang tidak relevan dengan inti masalah.</span>
+                            </li>
+                            <li class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-brand-600 block mb-1">Algoritma (Algorithms)</span>
+                                <span class="text-sm">Menyusun langkah-langkah instruksi yang logis, terurut, dan pasti untuk menyelesaikan masalah.</span>
+                            </li>
+                        </ul>
+
+                        <h3 class="text-lg font-bold text-slate-900">2. Strategi Algoritma Greedy</h3>
+                        <p><strong>Algoritma Greedy</strong> (rakus) adalah metode pemecahan masalah yang mengambil pilihan terbaik yang tersedia pada setiap langkah saat ini (<em>local optimum</em>) dengan harapan menghasilkan solusi terbaik secara keseluruhan (<em>global optimum</em>).</p>
+                        <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs sm:text-sm overflow-x-auto">
+                            <p class="text-emerald-400 mb-1">// Contoh Kasus Greedy: Penukaran Uang Koin</p>
+                            <p>Target kembalian: Rp 7.000 | Pecahan tersedia: [5000, 2000, 1000, 500]</p>
+                            <p>Langkah 1: Ambil pecahan terbesar <= 7000 -> Rp 5.000 (Sisa: 2.000)</p>
+                            <p>Langkah 2: Ambil pecahan terbesar <= 2000 -> Rp 2.000 (Sisa: 0)</p>
+                            <p class="text-amber-300 mt-1">Hasil Optimal: 2 lembar uang (5.000 + 2.000).</p>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">3. Fungsi Rekursif</h3>
+                        <p>Rekursi adalah teknik pemrograman di mana sebuah fungsi memanggil dirinya sendiri. Setiap fungsi rekursif wajib memiliki dua komponen:</p>
+                        <ol class="list-decimal pl-5 space-y-1 text-sm">
+                            <li><strong>Base Case (Kasus Dasar):</strong> Kondisi berhenti agar fungsi tidak berjalan tanpa henti (<em>infinite loop</em>).</li>
+                            <li><strong>Recursive Case (Kasus Rekursif):</strong> Pemanggilan fungsi itu sendiri dengan argumen yang semakin mendekati <em>base case</em>.</li>
+                        </ol>
+                    </div>
+                `
+            },
+            {
+                id: 'bab-2',
+                bab: 'Bab 2',
+                title: 'Pemrograman Lanjut (Python & Struktur Data)',
+                icon: 'code-2',
+                color: 'indigo',
+                estimasi: '25 Menit',
+                ringkasan: 'Implementasi Array/List, Stack, Queue, Dictionary, Modularitas Fungsi, dan penanganan error dalam bahasa Python.',
+                konten: `
+                    <div class="space-y-5 text-slate-700 leading-relaxed">
+                        <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl">
+                            <h4 class="font-bold text-indigo-900 mb-1">Fokus Pemrograman Kelas 11</h4>
+                            <p class="text-sm text-indigo-800">Menggunakan struktur data majemuk (List, Dictionary, Stack, Queue) dan fungsi modular untuk membangun program terstruktur.</p>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">1. Struktur Data Dasar</h3>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-700 font-bold">
+                                    <tr>
+                                        <th class="p-3">Struktur Data</th>
+                                        <th class="p-3">Prinsip Kerja</th>
+                                        <th class="p-3">Contoh Penggunaan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white">
+                                    <tr>
+                                        <td class="p-3 font-semibold text-indigo-600">Array / List</td>
+                                        <td class="p-3">Akses acak menggunakan indeks (dimulai dari 0).</td>
+                                        <td class="p-3">Menyimpan daftar nilai ujian siswa dalam satu kelas.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-indigo-600">Stack (Tumpukan)</td>
+                                        <td class="p-3"><strong>LIFO</strong> (<em>Last In, First Out</em>). Masuk terakhir, keluar pertama.</td>
+                                        <td class="p-3">Fitur <em>Undo</em> (Ctrl+Z) pada editor teks dan tombol <em>Back</em> browser.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-indigo-600">Queue (Antrean)</td>
+                                        <td class="p-3"><strong>FIFO</strong> (<em>First In, First Out</em>). Masuk pertama, keluar pertama.</td>
+                                        <td class="p-3">Antrean dokumen pada printer dan penjadwalan proses CPU.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-indigo-600">Dictionary / Map</td>
+                                        <td class="p-3">Pasangan <strong>Key : Value</strong> yang unik.</td>
+                                        <td class="p-3">Menyimpan data profil siswa berdasarkan NISN.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">2. Contoh Kode Python: List & Fungsi</h3>
+                        <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs sm:text-sm overflow-x-auto">
+<pre>def hitung_rata_rata(daftar_nilai):
+    if len(daftar_nilai) == 0:
+        return 0
+    total = sum(daftar_nilai)
+    return total / len(daftar_nilai)
+
+nilai_kelas = [85, 90, 78, 92, 88]
+print("Rata-rata:", hitung_rata_rata(nilai_kelas)) # Output: 86.6</pre>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'bab-3',
+                bab: 'Bab 3',
+                title: 'Jaringan Komputer & Internet Lanjut',
+                icon: 'network',
+                color: 'emerald',
+                estimasi: '20 Menit',
+                ringkasan: 'Model OSI 7 Layer, Protokol TCP/IP, Pengalamatan IPv4 & Subnetting dasar, DNS, HTTP/HTTPS, serta keamanan jaringan.',
+                konten: `
+                    <div class="space-y-5 text-slate-700 leading-relaxed">
+                        <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl">
+                            <h4 class="font-bold text-emerald-900 mb-1">Arsitektur Komunikasi Data</h4>
+                            <p class="text-sm text-emerald-800">Memahami bagaimana paket data dikirim dari perangkat pengirim hingga sampai ke server tujuan melalui internet.</p>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">1. Model Referensi OSI (7 Lapisan)</h3>
+                        <p class="text-sm">Urutan dari lapisan teratas (dekat pengguna) ke lapisan terbawah (media fisik):</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-emerald-600">7. Application:</span> Antarmuka aplikasi jaringan (HTTP, DNS, SMTP).</div>
+                            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-emerald-600">6. Presentation:</span> Enkripsi, kompresi, dan format data (SSL/TLS, JPEG).</div>
+                            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-emerald-600">5. Session:</span> Mengatur pembukaan, pengelolaan, dan penutupan sesi komunikasi.</div>
+                            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-emerald-600">4. Transport:</span> Pengiriman data end-to-end & kontrol error (TCP & UDP).</div>
+                            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-emerald-600">3. Network:</span> Pengalamatan logis (IP Address) dan penentuan rute (Routing).</div>
+                            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-emerald-600">2. Data Link:</span> Pengalamatan fisik (MAC Address) dan deteksi error frame (Switch).</div>
+                            <div class="p-3 bg-white border border-slate-200 rounded-xl sm:col-span-2"><span class="font-bold text-emerald-600">1. Physical:</span> Transmisi bit mentah (0 dan 1) melalui kabel tembaga, fiber optik, atau gelombang radio.</div>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">2. Perbedaan TCP vs UDP</h3>
+                        <ul class="list-disc pl-5 space-y-1 text-sm">
+                            <li><strong>TCP (Transmission Control Protocol):</strong> Berorientasi koneksi (<em>connection-oriented</em>), menjamin data sampai secara utuh dan berurutan (contoh: Web browsing, Email, Transfer file).</li>
+                            <li><strong>UDP (User Datagram Protocol):</strong> Tanpa koneksi (<em>connectionless</em>), sangat cepat namun tidak menjamin paket sampai seluruhnya (contoh: Live streaming, Video call, Game online).</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: 'bab-4',
+                bab: 'Bab 4',
+                title: 'Analisis Data & Visualisasi Informasi',
+                icon: 'bar-chart-3',
+                color: 'amber',
+                estimasi: '15 Menit',
+                ringkasan: 'Siklus pengolahan data, teknik pembersihan data (data cleaning), agregasi, dan pemilihan grafik visualisasi yang tepat.',
+                konten: `
+                    <div class="space-y-5 text-slate-700 leading-relaxed">
+                        <div class="bg-amber-50 border-l-4 border-amber-600 p-4 rounded-r-xl">
+                            <h4 class="font-bold text-amber-900 mb-1">Mengubah Data Menjadi Wawasan (Insight)</h4>
+                            <p class="text-sm text-amber-800">Data mentah tidak bermakna sebelum dibersihkan, diolah, dianalisis, dan divisualisasikan secara tepat.</p>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">1. Tahapan Analisis Data</h3>
+                        <ol class="list-decimal pl-5 space-y-2 text-sm">
+                            <li><strong>Pengumpulan Data (Data Collection):</strong> Mengambil data dari survei, sensor, atau basis data publik (format CSV/JSON).</li>
+                            <li><strong>Pembersihan Data (Data Cleaning):</strong> Menghapus data duplikat, menangani nilai kosong (<em>missing values</em>), dan memperbaiki format yang salah.</li>
+                            <li><strong>Transformasi & Analisis:</strong> Melakukan pengelompokan (<em>grouping</em>), perhitungan statistik (mean, median, modus), dan mencari korelasi.</li>
+                            <li><strong>Visualisasi Data:</strong> Menyajikan hasil analisis ke dalam bentuk grafik agar mudah dipahami pengambil keputusan.</li>
+                        </ol>
+
+                        <h3 class="text-lg font-bold text-slate-900">2. Panduan Memilih Grafik</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-amber-600 block">Line Chart (Grafik Garis)</span>
+                                Cocok untuk menunjukkan <strong>tren perubahan dari waktu ke waktu</strong> (misal: suhu harian selama sebulan).
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-amber-600 block">Bar Chart (Grafik Batang)</span>
+                                Cocok untuk <strong>membandingkan nilai antar kategori</strong> (misal: jumlah siswa per ekstrakurikuler).
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-amber-600 block">Pie Chart (Diagram Lingkaran)</span>
+                                Cocok untuk menunjukkan <strong>proporsi atau persentase</strong> bagian terhadap keseluruhan (total 100%).
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-amber-600 block">Scatter Plot (Diagram Pencar)</span>
+                                Cocok untuk melihat <strong>hubungan/korelasi antara dua variabel numerik</strong>.
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'bab-5',
+                bab: 'Bab 5',
+                title: 'Dampak Sosial Informatika & Keamanan Siber',
+                icon: 'shield-check',
+                color: 'rose',
+                estimasi: '15 Menit',
+                ringkasan: 'Etika digital, Hak Kekayaan Intelektual (Lisensi Creative Commons & Open Source), ancaman siber, dan kriptografi dasar.',
+                konten: `
+                    <div class="space-y-5 text-slate-700 leading-relaxed">
+                        <div class="bg-rose-50 border-l-4 border-rose-600 p-4 rounded-r-xl">
+                            <h4 class="font-bold text-rose-900 mb-1">Warga Digital yang Cerdas & Aman</h4>
+                            <p class="text-sm text-rose-800">Memahami aspek hukum, etika hak cipta perangkat lunak, serta perlindungan data pribadi di era kecerdasan artifisial.</p>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-slate-900">1. Jenis Ancaman Keamanan Siber</h3>
+                        <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                            <li><strong>Phishing:</strong> Teknik rekayasa sosial (<em>social engineering</em>) dengan menyamar sebagai pihak tepercaya untuk mencuri kata sandi atau data finansial.</li>
+                            <li><strong>Ransomware:</strong> Malware yang mengenkripsi seluruh file korban dan meminta uang tebusan untuk membukanya.</li>
+                            <li><strong>DDoS (Distributed Denial of Service):</strong> Membanjiri server dengan lalu lintas palsu secara masif sehingga layanan lumpuh tidak dapat diakses.</li>
+                            <li><strong>SQL Injection:</strong> Menyisipkan perintah SQL berbahaya melalui kolom input formulir web untuk memanipulasi basis data.</li>
+                        </ul>
+
+                        <h3 class="text-lg font-bold text-slate-900">2. Pilar Keamanan Informasi (Triad CIA)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-rose-600 block">Confidentiality (Kerahasiaan)</span>
+                                Data hanya boleh diakses oleh pihak yang berwenang (dilindungi enkripsi & autentikasi).
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-rose-600 block">Integrity (Integritas)</span>
+                                Data tetap akurat, utuh, dan tidak diubah secara tidak sah selama penyimpanan atau transmisi.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <span class="font-bold text-rose-600 block">Availability (Ketersediaan)</span>
+                                Sistem dan data selalu siap diakses kapan pun dibutuhkan oleh pengguna yang sah.
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        /**
+         * DATA CONTOH SOAL & PEMBAHASAN BERTAHAP
+         */
+        const CONTOH_SOAL_DATA = [
+            {
+                id: 'cs-1',
+                kategori: 'Berpikir Komputasional (Rekursi)',
+                tingkat: 'Menengah',
+                soal: `Perhatikan fungsi rekursif dalam bahasa Python berikut ini:<br>
+                <pre class="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-xs mt-2 overflow-x-auto">def misteri(n):
+    if n <= 1:
+        return 1
+    else:
+        return n * misteri(n - 1)
+
+print(misteri(4))</pre>
+                Berapakah keluaran (output) yang dihasilkan ketika fungsi <code>misteri(4)</code> dijalankan?`,
+                langkah: [
+                    {
+                        judul: 'Langkah 1: Identifikasi Base Case (Kondisi Berhenti)',
+                        isi: 'Perhatikan baris <code>if n <= 1: return 1</code>. Artinya, jika nilai <code>n</code> sudah mencapai 1 atau kurang, fungsi berhenti memanggil dirinya sendiri dan mengembalikan angka 1.'
+                    },
+                    {
+                        judul: 'Langkah 2: Uraikan Pemanggilan Rekursif dari Atas ke Bawah',
+                        isi: 'Kita mulai dengan <code>n = 4</code>:<br>• <code>misteri(4)</code> = 4 * <code>misteri(3)</code><br>• <code>misteri(3)</code> = 3 * <code>misteri(2)</code><br>• <code>misteri(2)</code> = 2 * <code>misteri(1)</code><br>• <code>misteri(1)</code> = 1 (mencapai <em>Base Case</em>)'
+                    },
+                    {
+                        judul: 'Langkah 3: Hitung Nilai Balik (Backtracking) dari Bawah ke Atas',
+                        isi: 'Substitusikan nilai dari bawah ke atas:<br>• <code>misteri(2)</code> = 2 * 1 = 2<br>• <code>misteri(3)</code> = 3 * 2 = 6<br>• <code>misteri(4)</code> = 4 * 6 = <strong>24</strong>'
+                    }
+                ],
+                jawabanAkhir: 'Output yang dihasilkan adalah 24 (Fungsi tersebut menghitung nilai faktorial 4!).'
+            },
+            {
+                id: 'cs-2',
+                kategori: 'Struktur Data (Stack & Queue)',
+                tingkat: 'Mudah - Menengah',
+                soal: `Sebuah struktur data <strong>Stack (Tumpukan)</strong> mula-mula kosong. Dilakukan urutan operasi berikut:<br>
+                1. <code>PUSH(10)</code><br>
+                2. <code>PUSH(25)</code><br>
+                3. <code>POP()</code><br>
+                4. <code>PUSH(40)</code><br>
+                5. <code>PUSH(55)</code><br>
+                6. <code>POP()</code><br>
+                Elemen manakah yang berada di posisi paling atas (TOP) setelah seluruh operasi selesai?`,
+                langkah: [
+                    {
+                        judul: 'Langkah 1: Pahami Prinsip Kerja Stack',
+                        isi: 'Stack bekerja dengan prinsip <strong>LIFO (Last In, First Out)</strong>. Operasi <code>PUSH(x)</code> memasukkan data ke puncak tumpukan, sedangkan <code>POP()</code> mengeluarkan data yang berada di puncak tumpukan.'
+                    },
+                    {
+                        judul: 'Langkah 2: Simulasikan Operasi 1 sampai 3',
+                        isi: '• <code>PUSH(10)</code> -> Isi Stack: [10]<br>• <code>PUSH(25)</code> -> Isi Stack: [10, 25] (25 di atas)<br>• <code>POP()</code> -> Data teratas (25) dikeluarkan. Isi Stack kembali menjadi: [10]'
+                    },
+                    {
+                        judul: 'Langkah 3: Simulasikan Operasi 4 sampai 6',
+                        isi: '• <code>PUSH(40)</code> -> Isi Stack: [10, 40]<br>• <code>PUSH(55)</code> -> Isi Stack: [10, 40, 55] (55 di atas)<br>• <code>POP()</code> -> Data teratas (55) dikeluarkan. Isi Stack menjadi: [10, 40]'
+                    }
+                ],
+                jawabanAkhir: 'Elemen yang berada di posisi paling atas (TOP) adalah 40.'
+            },
+            {
+                id: 'cs-3',
+                kategori: 'Jaringan Komputer (Pengalamatan IP)',
+                tingkat: 'Menengah',
+                soal: `Sebuah laboratorium komputer sekolah memiliki 45 unit komputer yang akan dihubungkan dalam satu jaringan lokal (LAN) menggunakan pengalamatan IPv4 privat kelas C <code>192.168.10.0</code>. Prefix subnet mask manakah yang paling efisien agar tidak banyak alamat IP yang terbuang sia-sia?`,
+                langkah: [
+                    {
+                        judul: 'Langkah 1: Hitung Kebutuhan Total Alamat Host',
+                        isi: 'Jumlah komputer = 45 unit. Dalam satu subnet IPv4, selalu ada 2 alamat khusus yang tidak bisa dipakai perangkat (1 untuk <em>Network ID</em> dan 1 untuk <em>Broadcast Address</em>). Jadi minimal dibutuhkan 45 + 2 = <strong>47 alamat</strong>.'
+                    },
+                    {
+                        judul: 'Langkah 2: Cari Pangkat Dua Terdekat yang Mencukupi',
+                        isi: 'Rumus jumlah alamat dalam subnet adalah <code>2^h</code> (di mana <code>h</code> adalah jumlah bit host):<br>• Jika h = 5 -> 2^5 = 32 alamat (Kurang dari 47)<br>• Jika h = 6 -> 2^6 = <strong>64 alamat</strong> (Mencukupi, tersedia 64 - 2 = 62 host usable)'
+                    },
+                    {
+                        judul: 'Langkah 3: Tentukan Prefix CIDR',
+                        isi: 'Total panjang alamat IPv4 adalah 32 bit. Jika bit host <code>h = 6</code>, maka bit network adalah <code>32 - 6 = 26</code>. Jadi prefix yang paling efisien adalah <strong>/26</strong> (Subnet mask: 255.255.255.192).'
+                    }
+                ],
+                jawabanAkhir: 'Prefix paling efisien adalah /26 (menyediakan 62 host yang dapat digunakan).'
+            },
+            {
+                id: 'cs-4',
+                kategori: 'Algoritma Greedy (Penjadwalan Aktivitas)',
+                tingkat: 'HOTS',
+                soal: `Rani memiliki 4 pilihan kegiatan ekstrakurikuler pada hari Sabtu di aula sekolah:<br>
+                • Kegiatan A: Pukul 08.00 – 11.00<br>
+                • Kegiatan B: Pukul 09.00 – 10.00<br>
+                • Kegiatan C: Pukul 10.00 – 12.00<br>
+                • Kegiatan D: Pukul 11.30 – 13.00<br>
+                Jika aula hanya bisa dipakai 1 kegiatan dalam satu waktu, berapa jumlah maksimum kegiatan yang dapat dijadwalkan menggunakan strategi <strong>Greedy by Earliest Finish Time</strong>?`,
+                langkah: [
+                    {
+                        judul: 'Langkah 1: Urutkan Kegiatan Berdasarkan Waktu Selesai Paling Awal',
+                        isi: 'Strategi Greedy paling optimal untuk masalah penjadwalan ruangan adalah memilih kegiatan yang <strong>selesai paling cepat</strong> agar ruangan segera kosong untuk kegiatan berikutnya:<br>1. Kegiatan B (Selesai 10.00)<br>2. Kegiatan A (Selesai 11.00)<br>3. Kegiatan C (Selesai 12.00)<br>4. Kegiatan D (Selesai 13.00)'
+                    },
+                    {
+                        judul: 'Langkah 2: Seleksi Kegiatan Secara Bertahap',
+                        isi: '• Pilih <strong>Kegiatan B (09.00 – 10.00)</strong> karena selesai paling awal.<br>• Cek Kegiatan A (08.00 – 11.00): Bentrok karena mulai pukul 08.00 (sebelum 10.00). Tolak.<br>• Cek Kegiatan C (10.00 – 12.00): Tidak bentrok karena mulai tepat saat B selesai (10.00). Pilih <strong>Kegiatan C</strong>.<br>• Cek Kegiatan D (11.30 – 13.00): Bentrok dengan C yang baru selesai pukul 12.00. Tolak.'
+                    }
+                ],
+                jawabanAkhir: 'Maksimum 2 kegiatan dapat dijadwalkan (Kegiatan B dan Kegiatan C).'
+            }
+        ];
+
+        /**
+         * BANK SOAL LENGKAP (45 SOAL BERKUALITAS TINGGI)
+         * Mencakup 5 Bab Informatika Kelas 11 SMA.
+         * Setiap soal memiliki: id, bab, pertanyaan, pilihan (array 4 opsi), jawaban (indeks 0-3 pada array asli), dan pembahasan.
+         */
+        const BANK_SOAL = [
+            // --- BAB 1: BERPIKIR KOMPUTASIONAL (9 SOAL) ---
+            {
+                id: 1,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Proses menyaring detail yang tidak relevan dan hanya berfokus pada informasi penting untuk menyelesaikan suatu masalah kompleks dalam berpikir komputasional disebut...',
+                pilihan: ['Abstraksi', 'Dekomposisi', 'Pengenalan Pola', 'Algoritma'],
+                jawaban: 0,
+                pembahasan: 'Abstraksi adalah proses menyaring atau mengabaikan detail yang tidak perlu agar kita dapat fokus pada inti permasalahan utama.'
+            },
+            {
+                id: 2,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Strategi algoritma yang selalu mengambil keputusan terbaik pada setiap langkah saat ini (local optimum) tanpa mempertimbangkan konsekuensi jangka panjang disebut...',
+                pilihan: ['Algoritma Greedy', 'Divide and Conquer', 'Brute Force', 'Backtracking'],
+                jawaban: 0,
+                pembahasan: 'Algoritma Greedy (rakus) memilih opsi paling menguntungkan pada setiap langkah lokal dengan harapan mencapai solusi optimal global.'
+            },
+            {
+                id: 3,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Apa yang akan terjadi jika sebuah fungsi rekursif tidak memiliki Base Case (kasus dasar)?',
+                pilihan: ['Terjadi perulangan tanpa henti hingga memori penuh (Stack Overflow)', 'Program langsung berhenti dan menghasilkan nilai 0', 'Kompiler otomatis menambahkan kondisi berhenti', 'Fungsi akan berubah menjadi perulangan for biasa'],
+                jawaban: 0,
+                pembahasan: 'Tanpa Base Case, fungsi rekursif akan memanggil dirinya sendiri terus-menerus hingga memenuhi ruang memori call stack (Stack Overflow Error).'
+            },
+            {
+                id: 4,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Diberikan pecahan koin [1000, 500, 200, 100]. Jika menggunakan algoritma Greedy untuk menukar uang Rp 1.800, berapa jumlah koin minimum yang diperoleh?',
+                pilihan: ['4 koin', '3 koin', '5 koin', '6 koin'],
+                jawaban: 0,
+                pembahasan: 'Langkah Greedy: ambil 1000 (sisa 800) -> ambil 500 (sisa 300) -> ambil 200 (sisa 100) -> ambil 100 (sisa 0). Total ada 4 koin.'
+            },
+            {
+                id: 5,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Notasi Big-O yang menggambarkan kompleksitas waktu paling efisien (konstan) dan tidak dipengaruhi oleh banyaknya jumlah data masukan (n) adalah...',
+                pilihan: ['O(1)', 'O(n)', 'O(n log n)', 'O(n²)'],
+                jawaban: 0,
+                pembahasan: 'O(1) atau waktu konstan berarti waktu eksekusi algoritma selalu sama berapapun ukuran data inputnya (contoh: mengakses elemen array berdasarkan indeks).'
+            },
+            {
+                id: 6,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Algoritma Binary Search (Pencarian Biner) jauh lebih cepat dibandingkan Linear Search, tetapi memiliki syarat mutlak yaitu...',
+                pilihan: ['Data harus sudah dalam keadaan terurut (sorted)', 'Jumlah data harus bilangan genap', 'Data tidak boleh mengandung angka negatif', 'Hanya bisa diterapkan pada tipe data teks'],
+                jawaban: 0,
+                pembahasan: 'Binary Search bekerja dengan membagi dua ruang pencarian secara berulang, sehingga kumpulan data wajib dalam kondisi terurut terlebih dahulu.'
+            },
+            {
+                id: 7,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Perhatikan deret rekursif Fibonacci: F(0)=0, F(1)=1, dan F(n) = F(n-1) + F(n-2). Berapakah nilai dari F(6)?',
+                pilihan: ['8', '5', '13', '6'],
+                jawaban: 0,
+                pembahasan: 'F(0)=0, F(1)=1, F(2)=1, F(3)=2, F(4)=3, F(5)=5, F(6)=5+3 = 8.'
+            },
+            {
+                id: 8,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Ketika seorang programmer memecah aplikasi e-commerce besar menjadi modul login, modul keranjang belanja, dan modul pembayaran, ia sedang menerapkan pilar...',
+                pilihan: ['Dekomposisi', 'Abstraksi', 'Generalisasi', 'Evaluasi'],
+                jawaban: 0,
+                pembahasan: 'Dekomposisi adalah teknik memecah sistem atau masalah kompleks menjadi sub-masalah atau modul yang lebih kecil dan mudah dikerjakan.'
+            },
+            {
+                id: 9,
+                bab: 'Berpikir Komputasional',
+                pertanyaan: 'Pada kasus Fractional Knapsack (tas punggung di mana barang boleh diambil sebagian), kriteria Greedy manakah yang menjamin solusi paling optimal?',
+                pilihan: ['Memilih barang dengan rasio nilai per berat (value/weight) tertinggi', 'Memilih barang dengan berat paling ringan terlebih dahulu', 'Memilih barang dengan harga paling mahal tanpa melihat beratnya', 'Memilih barang secara acak hingga tas penuh'],
+                jawaban: 0,
+                pembahasan: 'Pada Fractional Knapsack, mengurutkan barang berdasarkan rasio nilai dibagi berat (density tertinggi) selalu menghasilkan nilai total maksimum.'
+            },
+
+            // --- BAB 2: PEMROGRAMAN LANJUT & STRUKTUR DATA (10 SOAL) ---
+            {
+                id: 10,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Fitur tombol "Undo" pada aplikasi pengolah kata seperti Microsoft Word paling tepat diimplementasikan menggunakan struktur data...',
+                pilihan: ['Stack (Tumpukan)', 'Queue (Antrean)', 'Graph', 'Tree'],
+                jawaban: 0,
+                pembahasan: 'Tombol Undo membatalkan aksi terakhir yang dilakukan pengguna, sesuai dengan prinsip LIFO (Last In, First Out) milik Stack.'
+            },
+            {
+                id: 11,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Dalam bahasa Python, struktur data manakah yang bersifat immutable (isinya tidak dapat diubah setelah dideklarasikan)?',
+                pilihan: ['Tuple', 'List', 'Dictionary', 'Set'],
+                jawaban: 0,
+                pembahasan: 'Tuple menggunakan tanda kurung biasa () dan bersifat immutable (tidak dapat ditambah, dihapus, atau diubah elemennya setelah dibuat).'
+            },
+            {
+                id: 12,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Perhatikan potongan kode Python berikut:\ndata = [10, 20, 30, 40, 50]\nprint(data[1:4])\nApakah output yang dihasilkan?',
+                pilihan: ['[20, 30, 40]', '[10, 20, 30, 40]', '[20, 30, 40, 50]', '[10, 20, 30]'],
+                jawaban: 0,
+                pembahasan: 'Slicing data[1:4] mengambil elemen mulai dari indeks ke-1 (nilai 20) hingga sebelum indeks ke-4 (indeks 3, nilai 40), sehingga hasilnya [20, 30, 40].'
+            },
+            {
+                id: 13,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Prinsip FIFO (First In, First Out) pada struktur data Queue memiliki arti...',
+                pilihan: ['Elemen yang pertama kali masuk akan pertama kali keluar', 'Elemen yang terakhir masuk akan pertama kali keluar', 'Elemen dengan nilai terbesar akan keluar lebih dulu', 'Elemen dapat keluar dari posisi tengah secara acak'],
+                jawaban: 0,
+                pembahasan: 'FIFO (First In, First Out) bekerja seperti antrean loket: siapa yang datang lebih awal akan dilayani/keluar lebih dulu.'
+            },
+            {
+                id: 14,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Pada struktur data Dictionary di Python: siswa = {"nama": "Budi", "kelas": 11}, bagaimanakah cara mengakses nilai "Budi"?',
+                pilihan: ['siswa["nama"]', 'siswa[0]', 'siswa.value("nama")', 'siswa->nama'],
+                jawaban: 0,
+                pembahasan: 'Dictionary mengakses nilai (value) menggunakan kata kuncinya (key) di dalam tanda kurung siku, yaitu siswa["nama"].'
+            },
+            {
+                id: 15,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Apa fungsi utama dari blok try - except dalam pemrograman Python?',
+                pilihan: ['Menangani error saat runtime agar program tidak berhenti mendadak (crash)', 'Mempercepat proses kompilasi kode menjadi bahasa mesin', 'Mengulang eksekusi program sebanyak jumlah error', 'Menghapus variabel yang tidak terpakai dari memori'],
+                jawaban: 0,
+                pembahasan: 'Blok try-except digunakan untuk Exception Handling, menangkap kesalahan saat program berjalan dan memberikan pesan atau penanganan alternatif tanpa membuat aplikasi crash.'
+            },
+            {
+                id: 16,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Perhatikan kode Python:\nhasil = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        hasil += i\nprint(hasil)\nBerapakah nilai yang dicetak?',
+                pilihan: ['6', '10', '4', '2'],
+                jawaban: 0,
+                pembahasan: 'range(1, 5) menghasilkan angka 1, 2, 3, 4. Angka yang habis dibagi 2 (i % 2 == 0) adalah 2 dan 4. Jumlahnya adalah 2 + 4 = 6.'
+            },
+            {
+                id: 17,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Variabel yang dideklarasikan di dalam sebuah fungsi dan hanya dapat dikenali serta digunakan di dalam fungsi tersebut disebut...',
+                pilihan: ['Variabel Lokal', 'Variabel Global', 'Variabel Konstanta', 'Variabel Statis'],
+                jawaban: 0,
+                pembahasan: 'Variabel lokal memiliki ruang lingkup (scope) terbatas hanya di dalam blok fungsi tempat ia dibuat.'
+            },
+            {
+                id: 18,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Operasi pada struktur data Stack yang digunakan untuk melihat elemen teratas tanpa menghapusnya dari tumpukan disebut...',
+                pilihan: ['Peek / Top', 'Pop', 'Push', 'Enqueue'],
+                jawaban: 0,
+                pembahasan: 'Peek (atau Top) hanya memeriksa nilai elemen paling atas pada Stack tanpa mengubah isi tumpukan, berbeda dengan Pop yang menghapusnya.'
+            },
+            {
+                id: 19,
+                bab: 'Pemrograman & Struktur Data',
+                pertanyaan: 'Jika sebuah Array memiliki 10 elemen, berapakah nomor indeks dari elemen terakhir pada bahasa pemrograman berbasis zero-indexed seperti Python dan C++?',
+                pilihan: ['9', '10', '11', '8'],
+                jawaban: 0,
+                pembahasan: 'Karena indeks dimulai dari 0, maka 10 elemen menempati indeks 0 sampai dengan 9.'
+            },
+
+            // --- BAB 3: JARINGAN KOMPUTER & INTERNET (10 SOAL) ---
+            {
+                id: 20,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Lapisan (layer) pada model OSI yang bertanggung jawab menentukan jalur terbaik (routing) dan pengalamatan logis menggunakan IP Address adalah...',
+                pilihan: ['Network Layer', 'Data Link Layer', 'Transport Layer', 'Session Layer'],
+                jawaban: 0,
+                pembahasan: 'Network Layer (Layer 3) bertugas melakukan pengalamatan logis (IP) dan routing paket antar jaringan yang berbeda.'
+            },
+            {
+                id: 21,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Perangkat jaringan yang bekerja pada Layer 2 (Data Link) dan meneruskan frame data berdasarkan alamat fisik MAC Address adalah...',
+                pilihan: ['Switch', 'Router', 'Repeater', 'Modem'],
+                jawaban: 0,
+                pembahasan: 'Switch beroperasi di Data Link Layer dengan membaca tabel MAC Address perangkat tujuan sehingga pengiriman data lebih efisien dibanding Hub.'
+            },
+            {
+                id: 22,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Protokol yang bertugas menerjemahkan nama domain yang mudah diingat manusia (seperti kemdikbud.go.id) menjadi alamat IP numerik adalah...',
+                pilihan: ['DNS (Domain Name System)', 'DHCP', 'FTP', 'ARP'],
+                jawaban: 0,
+                pembahasan: 'DNS berfungsi sebagai buku telepon internet yang memetakan nama domain ke alamat IP server tujuan.'
+            },
+            {
+                id: 23,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Manakah di antara alamat IPv4 berikut yang termasuk kategori IP Privat (tidak dapat dirutekan langsung di internet publik)?',
+                pilihan: ['192.168.1.25', '8.8.8.8', '172.32.10.5', '11.0.0.1'],
+                jawaban: 0,
+                pembahasan: 'Rentang IPv4 privat adalah 10.0.0.0/8, 172.16.0.0/12 (172.16 - 172.31), dan 192.168.0.0/16.'
+            },
+            {
+                id: 24,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Mengapa protokol UDP sering dipilih untuk aplikasi video call dan game online dibandingkan TCP?',
+                pilihan: ['UDP memiliki latensi rendah karena tidak memerlukan proses handshake dan pengiriman ulang paket yang hilang', 'UDP memiliki tingkat enkripsi yang jauh lebih kuat daripada TCP', 'UDP menjamin 100% paket data sampai tanpa ada yang hilang', 'UDP tidak membutuhkan alamat IP tujuan'],
+                jawaban: 0,
+                pembahasan: 'UDP bersifat connectionless dan cepat tanpa overhead pengecekan ulang paket, sangat ideal untuk komunikasi real-time di mana kecepatan lebih utama.'
+            },
+            {
+                id: 25,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Layanan jaringan yang secara otomatis memberikan konfigurasi IP Address, Subnet Mask, dan Default Gateway kepada perangkat klien yang baru terhubung disebut...',
+                pilihan: ['DHCP', 'DNS', 'ICMP', 'SNMP'],
+                jawaban: 0,
+                pembahasan: 'DHCP (Dynamic Host Configuration Protocol) mengotomatiskan pembagian alamat IP sehingga administrator tidak perlu mengatur IP secara manual pada setiap perangkat.'
+            },
+            {
+                id: 26,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Perbedaan utama antara protokol HTTP dan HTTPS terletak pada...',
+                pilihan: ['HTTPS menggunakan enkripsi SSL/TLS untuk mengamankan pertukaran data antara browser dan server', 'HTTP hanya bisa dibuka melalui komputer sedangkan HTTPS khusus smartphone', 'HTTPS tidak memerlukan server web untuk berjalan', 'HTTP menggunakan port 443 sedangkan HTTPS menggunakan port 80'],
+                jawaban: 0,
+                pembahasan: 'HTTPS (Hypertext Transfer Protocol Secure) menambahkan lapisan keamanan TLS/SSL pada port 443 sehingga data terenkripsi dan aman dari penyadapan.'
+            },
+            {
+                id: 27,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Berapa panjang total alamat IPv6 yang dirancang untuk menggantikan keterbatasan jumlah alamat pada IPv4?',
+                pilihan: ['128 bit', '32 bit', '64 bit', '256 bit'],
+                jawaban: 0,
+                pembahasan: 'IPv4 memiliki panjang 32 bit (~4,3 miliar alamat), sedangkan IPv6 memiliki panjang 128 bit yang dituliskan dalam format heksadesimal.'
+            },
+            {
+                id: 28,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Perintah jaringan (command line) yang digunakan untuk menguji konektivitas dasar dan waktu tempuh paket (round-trip time) ke suatu host menggunakan protokol ICMP adalah...',
+                pilihan: ['ping', 'ipconfig', 'nslookup', 'netstat'],
+                jawaban: 0,
+                pembahasan: 'Perintah ping mengirimkan paket ICMP Echo Request ke alamat tujuan dan menunggu balasan Echo Reply untuk mengecek koneksi.'
+            },
+            {
+                id: 29,
+                bab: 'Jaringan Komputer',
+                pertanyaan: 'Teknologi yang menerjemahkan banyak alamat IP privat dalam jaringan lokal (LAN) menjadi satu alamat IP publik agar dapat mengakses internet disebut...',
+                pilihan: ['NAT (Network Address Translation)', 'VPN (Virtual Private Network)', 'VLAN', 'MAC Filtering'],
+                jawaban: 0,
+                pembahasan: 'NAT pada router mengubah alamat IP privat internal menjadi IP publik router saat paket keluar menuju internet.'
+            },
+
+            // --- BAB 4: ANALISIS DATA & VISUALISASI (8 SOAL) ---
+            {
+                id: 30,
+                bab: 'Analisis Data',
+                pertanyaan: 'Tahap awal dalam analisis data untuk mendeteksi dan memperbaiki data yang rusak, duplikat, atau memiliki nilai kosong (null) disebut...',
+                pilihan: ['Data Cleaning (Pembersihan Data)', 'Data Visualization', 'Data Mining', 'Data Warehousing'],
+                jawaban: 0,
+                pembahasan: 'Data Cleaning memastikan kualitas dan akurasi dataset sebelum dilakukan analisis statistik atau pemodelan.'
+            },
+            {
+                id: 31,
+                bab: 'Analisis Data',
+                pertanyaan: 'Jenis grafik yang paling tepat digunakan untuk memvisualisasikan tren kenaikan jumlah pengguna internet di Indonesia dari tahun 2015 hingga 2025 adalah...',
+                pilihan: ['Line Chart (Grafik Garis)', 'Pie Chart (Diagram Lingkaran)', 'Scatter Plot', 'Radar Chart'],
+                jawaban: 0,
+                pembahasan: 'Line Chart sangat efektif memperlihatkan perubahan atau tren suatu nilai secara kontinu dari waktu ke waktu (time-series).'
+            },
+            {
+                id: 32,
+                bab: 'Analisis Data',
+                pertanyaan: 'Format berkas berbasis teks yang menyimpan data tabular dengan memisahkan setiap kolom menggunakan tanda koma disebut...',
+                pilihan: ['CSV (Comma-Separated Values)', 'JSON', 'XML', 'SQL'],
+                jawaban: 0,
+                pembahasan: 'CSV adalah format standar ringan untuk pertukaran data tabel di mana setiap baris adalah rekaman data dan kolom dipisahkan oleh koma.'
+            },
+            {
+                id: 33,
+                bab: 'Analisis Data',
+                pertanyaan: 'Dalam statistika deskriptif untuk analisis data, ukuran pemusatan data yang paling tahan terhadap adanya nilai ekstrem (outlier) adalah...',
+                pilihan: ['Median (Nilai Tengah)', 'Mean (Rata-rata)', 'Range (Jangkauan)', 'Varians'],
+                jawaban: 0,
+                pembahasan: 'Median hanya melihat posisi tengah data yang telah diurutkan, sehingga tidak mudah tertarik oleh angka pencilan (outlier) yang sangat besar atau sangat kecil.'
+            },
+            {
+                id: 34,
+                bab: 'Analisis Data',
+                pertanyaan: 'Jika Anda ingin menunjukkan persentase pembagian alokasi waktu siswa dalam sehari (Belajar 35%, Tidur 30%, Bermain 15%, Lainnya 20%), grafik terbaik adalah...',
+                pilihan: ['Pie Chart (Diagram Lingkaran)', 'Line Chart', 'Histogram', 'Box Plot'],
+                jawaban: 0,
+                pembahasan: 'Pie Chart paling cocok digunakan untuk memperlihatkan komposisi atau proporsi bagian-bagian terhadap satu kesatuan utuh (100%).'
+            },
+            {
+                id: 35,
+                bab: 'Analisis Data',
+                pertanyaan: 'Teknik mengubah data mentah menjadi ringkasan statistik seperti menghitung total penjualan per wilayah atau rata-rata nilai per kelas disebut...',
+                pilihan: ['Agregasi Data (Data Aggregation)', 'Enkripsi Data', 'Kompresi Data', 'Normalisasi Basis Data'],
+                jawaban: 0,
+                pembahasan: 'Agregasi data menggabungkan dan meringkas sekumpulan data (menggunakan fungsi SUM, AVG, COUNT, MIN, MAX) untuk mendapatkan gambaran besar.'
+            },
+            {
+                id: 36,
+                bab: 'Analisis Data',
+                pertanyaan: 'Untuk mengetahui apakah terdapat hubungan korelasi antara "lama waktu belajar (jam)" dengan "nilai ujian matematika", visualisasi yang paling sesuai adalah...',
+                pilihan: ['Scatter Plot (Diagram Pencar)', 'Pie Chart', 'Stacked Area Chart', 'Tree Map'],
+                jawaban: 0,
+                pembahasan: 'Scatter Plot memetakan dua variabel numerik pada sumbu X dan Y sehingga pola korelasi positif, negatif, atau acak dapat terlihat jelas.'
+            },
+            {
+                id: 37,
+                bab: 'Analisis Data',
+                pertanyaan: 'Data yang tidak memiliki struktur tabel kaku seperti postingan media sosial, rekaman video, dan dokumen teks bebas dikategorikan sebagai...',
+                pilihan: ['Unstructured Data (Data Tidak Terstruktur)', 'Structured Data', 'Relational Data', 'Metadata'],
+                jawaban: 0,
+                pembahasan: 'Unstructured Data tidak mengikuti skema baris-kolom basis data relasional tradisional dan mencakup lebih dari 80% data di internet.'
+            },
+
+            // --- BAB 5: DAMPAK SOSIAL INFORMATIKA & KEAMANAN SIBER (8 SOAL) ---
+            {
+                id: 38,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Seseorang menerima email yang tampilannya sangat mirip dengan bank resmi dan memintanya segera mengeklik tautan untuk memperbarui PIN ATM. Serangan ini disebut...',
+                pilihan: ['Phishing', 'DDoS', 'Ransomware', 'Brute Force'],
+                jawaban: 0,
+                pembahasan: 'Phishing adalah upaya penipuan dengan menyamar sebagai institusi resmi guna memancing korban menyerahkan informasi sensitif secara sukarela.'
+            },
+            {
+                id: 39,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Aspek dalam CIA Triad keamanan informasi yang menjamin bahwa data tidak diubah atau dimodifikasi oleh pihak yang tidak berwenang adalah...',
+                pilihan: ['Integrity (Integritas)', 'Confidentiality (Kerahasiaan)', 'Availability (Ketersediaan)', 'Non-repudiation'],
+                jawaban: 0,
+                pembahasan: 'Integrity menjaga keutuhan dan keaslian data agar tidak dimanipulasi secara ilegal selama penyimpanan maupun pengiriman.'
+            },
+            {
+                id: 40,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Lisensi Creative Commons dengan kode "CC BY-NC" memiliki arti bahwa pengguna diperbolehkan menyebarluaskan dan memodifikasi karya dengan syarat...',
+                pilihan: ['Mencantumkan nama pencipta (Attribution) dan tidak untuk tujuan komersial (Non-Commercial)', 'Wajib membayar royalti dan tidak boleh mengubah karya', 'Bebas digunakan untuk komersial tanpa perlu menyebut nama pencipta', 'Hanya boleh digunakan untuk keperluan pemerintah'],
+                jawaban: 0,
+                pembahasan: 'BY berarti Attribution (wajib mencantumkan kredit pencipta) dan NC berarti Non-Commercial (dilarang digunakan untuk mencari keuntungan finansial).'
+            },
+            {
+                id: 41,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Jenis malware berbahaya yang mengunci serta mengenkripsi seluruh berkas penting di komputer korban lalu meminta tebusan mata uang kripto disebut...',
+                pilihan: ['Ransomware', 'Adware', 'Spyware', 'Rootkit'],
+                jawaban: 0,
+                pembahasan: 'Ransomware menyandera data korban menggunakan enkripsi kuat dan menuntut pembayaran tebusan (ransom) untuk kunci dekripsinya.'
+            },
+            {
+                id: 42,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Penerapan Two-Factor Authentication (2FA) saat login akun bertujuan untuk meningkatkan keamanan dengan menggabungkan...',
+                pilihan: ['Sesuatu yang diketahui (password) dan sesuatu yang dimiliki (kode OTP di ponsel)', 'Dua buah password yang berbeda pada satu akun', 'Nama pengguna dan alamat email cadangan', 'Enkripsi jaringan dan pembersihan cache browser'],
+                jawaban: 0,
+                pembahasan: '2FA menambahkan lapisan verifikasi kedua selain kata sandi (seperti kode OTP SMS/Authenticator atau biometrik) sehingga akun tetap aman meski password bocor.'
+            },
+            {
+                id: 43,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Fenomena di mana algoritma media sosial terus menyajikan konten yang sesuai dengan keyakinan pengguna saja sehingga membatasi sudut pandang berbeda disebut...',
+                pilihan: ['Filter Bubble / Echo Chamber', 'Digital Divide', 'Cyberbullying', 'Data Mining'],
+                jawaban: 0,
+                pembahasan: 'Filter Bubble terjadi akibat personalisasi algoritma yang mengisolasi pengguna dari informasi yang berseberangan dengan preferensinya.'
+            },
+            {
+                id: 44,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Perbedaan utama antara enkripsi simetris dan enkripsi asimetris dalam kriptografi adalah...',
+                pilihan: ['Enkripsi asimetris menggunakan sepasang kunci berbeda (Public Key & Private Key)', 'Enkripsi simetris tidak menggunakan kunci sama sekali', 'Enkripsi asimetris hanya bisa digunakan untuk file gambar', 'Enkripsi simetris jauh lebih lambat daripada enkripsi asimetris'],
+                jawaban: 0,
+                pembahasan: 'Enkripsi simetris memakai 1 kunci yang sama untuk enkripsi dan dekripsi, sedangkan asimetris memakai pasangan Public Key (enkripsi) dan Private Key (dekripsi).'
+            },
+            {
+                id: 45,
+                bab: 'Dampak Sosial & Keamanan Siber',
+                pertanyaan: 'Perangkat lunak yang kode sumbernya (source code) terbuka untuk dipelajari, dimodifikasi, dan didistribusikan kembali secara bebas oleh siapa saja disebut...',
+                pilihan: ['Open Source Software', 'Proprietary Software', 'Shareware', 'Freeware Tertutup'],
+                jawaban: 0,
+                pembahasan: 'Open Source Software (seperti Linux dan Python) memberikan kebebasan akses terhadap kode sumbernya sesuai lisensi terbuka.'
+            }
+        ];
+
+        /**
+         * STATE & LOGIKA UTAMA APLIKASI
+         * Menggunakan localStorage untuk menyimpan progres belajar siswa secara persisten di perangkat.
+         */
+        const STORAGE_KEY = 'ruang_belajar_informatika_11_v1';
+
+        const app = {
+            state: {
+                currentPage: 'home',
+                activeMateriId: 'bab-1',
+                completedMateri: [], // array id bab yang telah selesai dibaca
+                riwayatUjian: [],    // array riwayat skor ujian
+                soalSalahIds: [],    // array id soal dari bank soal yang terakhir dijawab salah
+                quiz: {
+                    active: false,
+                    finished: false,
+                    mode: 'normal', // 'normal' atau 'remedial'
+                    questions: [],  // array soal yang telah diacak beserta pilihan jawabannya
+                    currentIndex: 0,
+                    userAnswers: {}, // { questionIndex: selectedOptionIndex }
+                    score: 0,
+                    startTime: null
+                }
+            },
+
+            // Inisialisasi aplikasi saat halaman dimuat
+            init() {
+                this.loadProgress();
+                this.updateHeaderProgress();
+                this.navigate('home');
+            },
+
+            // Memuat data dari localStorage perangkat
+            loadProgress() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        this.state.completedMateri = parsed.completedMateri || [];
+                        this.state.riwayatUjian = parsed.riwayatUjian || [];
+                        this.state.soalSalahIds = parsed.soalSalahIds || [];
+                    }
+                } catch (e) {
+                    console.error('Gagal memuat progres lokal:', e);
+                }
+            },
+
+            // Menyimpan progres ke localStorage perangkat
+            saveProgress() {
+                try {
+                    const dataToSave = {
+                        completedMateri: this.state.completedMateri,
+                        riwayatUjian: this.state.riwayatUjian,
+                        soalSalahIds: this.state.soalSalahIds
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+                    this.updateHeaderProgress();
+                } catch (e) {
+                    console.error('Gagal menyimpan progres:', e);
+                }
+            },
+
+            // Menghitung persentase progres belajar keseluruhan
+            calculateOverallProgress() {
+                const totalMateri = MATERI_DATA.length;
+                const doneMateri = this.state.completedMateri.length;
+                const materiWeight = (doneMateri / totalMateri) * 60; // 60% bobot dari membaca materi
+
+                const bestScore = this.state.riwayatUjian.length > 0
+                    ? Math.max(...this.state.riwayatUjian.map(r => r.skor))
+                    : 0;
+                const quizWeight = (bestScore / 100) * 40; // 40% bobot dari nilai ujian terbaik
+
+                return Math.round(materiWeight + quizWeight);
+            },
+
+            updateHeaderProgress() {
+                const pct = this.calculateOverallProgress();
+                const el = document.getElementById('header-progress-text');
+                if (el) el.textContent = `${pct}% Progres`;
+            },
+
+            // Navigasi antar halaman utama
+            navigate(page) {
+                this.state.currentPage = page;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                // Perbarui status aktif tombol navigasi desktop
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('bg-white', 'text-brand-600', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:text-slate-900');
+                });
+                const activeBtn = document.getElementById(`nav-${page}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+                    activeBtn.classList.add('bg-white', 'text-brand-600', 'shadow-sm');
+                }
+
+                // Render tampilan sesuai halaman
+                const main = document.getElementById('main-content');
+                if (page === 'home') main.innerHTML = this.renderHome();
+                else if (page === 'materi') main.innerHTML = this.renderMateri();
+                else if (page === 'contoh') main.innerHTML = this.renderContohSoal();
+                else if (page === 'latihan') main.innerHTML = this.renderLatihan();
+
+                // Render ulang ikon Lucide
+                if (window.lucide) lucide.createIcons();
+            },
+
+            toggleMobileMenu() {
+                const menu = document.getElementById('mobile-menu');
+                menu.classList.toggle('hidden');
+            },
+
+            // Notifikasi Toast elegan (pengganti alert)
+            showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = type === 'success'
+                    ? 'bg-emerald-600 text-white'
+                    : type === 'warning'
+                    ? 'bg-amber-600 text-white'
+                    : 'bg-slate-800 text-white';
+
+                toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+                toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+
+                container.appendChild(toast);
+                if (window.lucide) lucide.createIcons();
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            },
+
+            // Modal Konfirmasi Custom (pengganti confirm)
+            showConfirm(title, message, onConfirm) {
+                const modal = document.getElementById('custom-modal');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+
+                const cancelBtn = document.getElementById('modal-cancel-btn');
+                const confirmBtn = document.getElementById('modal-confirm-btn');
+
+                const close = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+
+                cancelBtn.onclick = close;
+                confirmBtn.onclick = () => {
+                    close();
+                    onConfirm();
+                };
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (window.lucide) lucide.createIcons();
+            },
+
+            // ==================== RENDER HALAMAN BERANDA ====================
+            renderHome() {
+                const pct = this.calculateOverallProgress();
+                const materiSelesai = this.state.completedMateri.length;
+                const totalMateri = MATERI_DATA.length;
+                const nilaiTerbaik = this.state.riwayatUjian.length > 0
+                    ? Math.max(...this.state.riwayatUjian.map(r => r.skor))
+                    : '-';
+                const jumlahSalah = this.state.soalSalahIds.length;
+
+                return `
+                    <div class="space-y-8">
+                        <!-- Hero Banner -->
+                        <section class="bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-800 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+                            <div class="relative z-10 max-w-2xl">
+                                <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold mb-4 border border-white/20">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Platform Belajar Mandiri Siswa SMA
+                                </span>
+                                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3 leading-tight">
+                                    Kuasai Informatika Kelas 11 Secara Mandiri & Terukur
+                                </h2>
+                                <p class="text-blue-100 text-sm sm:text-base leading-relaxed mb-6">
+                                    Pelajari konsep Berpikir Komputasional, Pemrograman Python, Jaringan Komputer, Analisis Data, hingga Keamanan Siber lengkap dengan contoh pembahasan bertahap dan simulasi ujian acak.
+                                </p>
+                                <div class="flex flex-wrap gap-3">
+                                    <button onclick="app.navigate('materi')" class="bg-white text-brand-700 hover:bg-blue-50 font-bold px-5 py-3 rounded-xl text-sm shadow-md transition-all flex items-center gap-2">
+                                        <i data-lucide="book-open" class="w-4 h-4"></i> Mulai Belajar Materi
+                                    </button>
+                                    <button onclick="app.navigate('latihan')" class="bg-brand-900/40 hover:bg-brand-900/60 text-white border border-white/25 font-semibold px-5 py-3 rounded-xl text-sm transition-all flex items-center gap-2">
+                                        <i data-lucide="play-circle" class="w-4 h-4"></i> Latihan Bank Soal (${BANK_SOAL.length} Soal)
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Dekorasi Latar -->
+                            <div class="hidden lg:flex absolute right-8 bottom-6 opacity-15 pointer-events-none">
+                                <i data-lucide="terminal" class="w-56 h-56"></i>
+                            </div>
+                        </section>
+
+                        <!-- Kartu Statistik Progres Siswa -->
+                        <section>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="trending-up" class="w-5 h-5 text-brand-600"></i> Progres Belajar Anda
+                                </h3>
+                                <button onclick="app.confirmResetProgress()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Progres
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <!-- Progres Keseluruhan -->
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-semibold text-slate-500 uppercase">Total Ketuntasan</span>
+                                        <span class="p-2 bg-blue-50 text-brand-600 rounded-lg"><i data-lucide="pie-chart" class="w-4 h-4"></i></span>
+                                    </div>
+                                    <div class="text-2xl font-extrabold text-slate-900 mb-2">${pct}%</div>
+                                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-brand-600 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Materi Dibaca -->
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-semibold text-slate-500 uppercase">Bab Dikuasai</span>
+                                        <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="book-check" class="w-4 h-4"></i></span>
+                                    </div>
+                                    <div class="text-2xl font-extrabold text-slate-900">${materiSelesai} <span class="text-sm font-normal text-slate-500">/ ${totalMateri} Bab</span></div>
+                                    <p class="text-xs text-slate-500 mt-1">Tandai selesai setelah membaca materi</p>
+                                </div>
+
+                                <!-- Nilai Terbaik -->
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-semibold text-slate-500 uppercase">Skor Ujian Terbaik</span>
+                                        <span class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i data-lucide="trophy" class="w-4 h-4"></i></span>
+                                    </div>
+                                    <div class="text-2xl font-extrabold text-slate-900">${nilaiTerbaik} <span class="text-sm font-normal text-slate-500">/ 100</span></div>
+                                    <p class="text-xs text-slate-500 mt-1">${this.state.riwayatUjian.length} sesi latihan diselesaikan</p>
+                                </div>
+
+                                <!-- Bank Soal Salah -->
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-semibold text-slate-500 uppercase">Perlu Diulang</span>
+                                        <span class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+                                    </div>
+                                    <div class="text-2xl font-extrabold text-slate-900">${jumlahSalah} <span class="text-sm font-normal text-slate-500">Soal</span></div>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        ${jumlahSalah > 0
+                                            ? `<button onclick="app.startQuiz('remedial')" class="text-rose-600 font-semibold hover:underline">Ulangi soal salah sekarang →</button>`
+                                            : 'Tidak ada tunggakan soal salah'}
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Daftar Ringkas Bab Pembelajaran -->
+                        <section>
+                            <h3 class="text-lg font-bold text-slate-900 mb-4">Peta Materi Kelas 11 SMA</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${MATERI_DATA.map(m => {
+                                    const isDone = this.state.completedMateri.includes(m.id);
+                                    return `
+                                        <div onclick="app.openMateri('${m.id}')" class="bg-white p-5 rounded-2xl border ${isDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} hover:border-brand-500 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
+                                            <div>
+                                                <div class="flex items-center justify-between mb-3">
+                                                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${m.bab}</span>
+                                                    ${isDone
+                                                        ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Selesai</span>`
+                                                        : `<span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${m.estimasi}</span>`
+                                                    }
+                                                </div>
+                                                <h4 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors mb-2">${m.title}</h4>
+                                                <p class="text-xs text-slate-600 leading-relaxed mb-4">${m.ringkasan}</p>
+                                            </div>
+                                            <div class="text-xs font-bold text-brand-600 flex items-center gap-1 pt-2 border-t border-slate-100">
+                                                Baca Modul <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </section>
+
+                        <!-- Riwayat Nilai Terbaru -->
+                        ${this.state.riwayatUjian.length > 0 ? `
+                            <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                                <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <i data-lucide="history" class="w-4 h-4 text-brand-600"></i> Riwayat Latihan Terakhir
+                                </h3>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-sm text-left">
+                                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                                            <tr>
+                                                <th class="p-3 rounded-l-lg">Waktu Selesai</th>
+                                                <th class="p-3">Mode Ujian</th>
+                                                <th class="p-3">Jumlah Soal</th>
+                                                <th class="p-3">Benar / Salah</th>
+                                                <th class="p-3 rounded-r-lg">Nilai Akhir</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100">
+                                            ${this.state.riwayatUjian.slice().reverse().slice(0, 5).map(r => `
+                                                <tr>
+                                                    <td class="p-3 text-slate-600">${r.tanggal}</td>
+                                                    <td class="p-3 font-medium">${r.mode}</td>
+                                                    <td class="p-3">${r.totalSoal} Soal</td>
+                                                    <td class="p-3"><span class="text-emerald-600 font-semibold">${r.benar} Benar</span> • <span class="text-rose-600">${r.salah} Salah</span></td>
+                                                    <td class="p-3">
+                                                        <span class="px-2.5 py-1 rounded-lg font-bold text-xs ${r.skor >= 75 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                                            ${r.skor}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        ` : ''}
+                    </div>
+                `;
+            },
+
+            openMateri(id) {
+                this.state.activeMateriId = id;
+                this.navigate('materi');
+            },
+
+            toggleCompleteMateri(id) {
+                const idx = this.state.completedMateri.indexOf(id);
+                if (idx === -1) {
+                    this.state.completedMateri.push(id);
+                    this.showToast('Selamat! Bab ditandai selesai dipelajari.');
+                } else {
+                    this.state.completedMateri.splice(idx, 1);
+                    this.showToast('Status selesai dibatalkan.', 'info');
+                }
+                this.saveProgress();
+                this.navigate('materi');
+            },
+
+            confirmResetProgress() {
+                this.showConfirm(
+                    'Reset Semua Progres Belajar?',
+                    'Seluruh riwayat nilai ujian, daftar bab selesai, dan catatan soal salah di perangkat ini akan dihapus permanen.',
+                    () => {
+                        localStorage.removeItem(STORAGE_KEY);
+                        this.state.completedMateri = [];
+                        this.state.riwayatUjian = [];
+                        this.state.soalSalahIds = [];
+                        this.updateHeaderProgress();
+                        this.navigate('home');
+                        this.showToast('Progres belajar berhasil direset.', 'info');
+                    }
+                );
+            },
+
+            // ==================== RENDER HALAMAN MATERI BELAJAR ====================
+            renderMateri() {
+                const current = MATERI_DATA.find(m => m.id === this.state.activeMateriId) || MATERI_DATA[0];
+                const isCompleted = this.state.completedMateri.includes(current.id);
+                const currentIdx = MATERI_DATA.findIndex(m => m.id === current.id);
+                const prevMateri = currentIdx > 0 ? MATERI_DATA[currentIdx - 1] : null;
+                const nextMateri = currentIdx < MATERI_DATA.length - 1 ? MATERI_DATA[currentIdx + 1] : null;
+
+                return `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Sidebar Daftar Bab -->
+                        <aside class="lg:col-span-4 space-y-2">
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                                <h2 class="font-bold text-slate-900 text-sm uppercase tracking-wider mb-3 px-2">Daftar Modul Kelas 11</h2>
+                                <div class="space-y-1.5">
+                                    ${MATERI_DATA.map(m => {
+                                        const active = m.id === current.id;
+                                        const done = this.state.completedMateri.includes(m.id);
+                                        return `
+                                            <button onclick="app.openMateri('${m.id}')" class="w-full text-left p-3 rounded-xl transition-all flex items-start gap-3 ${active ? 'bg-brand-600 text-white shadow-md' : 'hover:bg-slate-100 text-slate-700'}">
+                                                <div class="mt-0.5 shrink-0">
+                                                    ${done
+                                                        ? `<i data-lucide="check-circle-2" class="w-4 h-4 ${active ? 'text-white' : 'text-emerald-600'}"></i>`
+                                                        : `<i data-lucide="circle" class="w-4 h-4 ${active ? 'text-blue-200' : 'text-slate-400'}"></i>`
+                                                    }
+                                                </div>
+                                                <div>
+                                                    <div class="text-xs font-bold ${active ? 'text-blue-100' : 'text-slate-400'}">${m.bab}</div>
+                                                    <div class="text-sm font-semibold leading-snug">${m.title}</div>
+                                                </div>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </aside>
+
+                        <!-- Konten Utama Materi -->
+                        <article class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-slate-100">
+                                <div>
+                                    <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">${current.bab} • Estimasi ${current.estimasi}</span>
+                                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${current.title}</h2>
+                                </div>
+                                <button onclick="app.toggleCompleteMateri('${current.id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${isCompleted ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                                    <i data-lucide="${isCompleted ? 'check-circle' : 'circle'}" class="w-4 h-4"></i>
+                                    ${isCompleted ? 'Sudah Dipelajari' : 'Tandai Selesai'}
+                                </button>
+                            </div>
+
+                            <!-- Isi Materi -->
+                            ${current.konten}
+
+                            <!-- Navigasi Bab Sebelumnya / Berikutnya -->
+                            <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                                ${prevMateri
+                                    ? `<button onclick="app.openMateri('${prevMateri.id}')" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-2">
+                                        <i data-lucide="arrow-left" class="w-4 h-4"></i> ${prevMateri.bab}
+                                       </button>`
+                                    : '<div></div>'
+                                }
+                                ${nextMateri
+                                    ? `<button onclick="app.openMateri('${nextMateri.id}')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs sm:text-sm font-semibold text-white flex items-center gap-2 shadow-sm">
+                                        Lanjut ke ${nextMateri.bab} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                       </button>`
+                                    : `<button onclick="app.navigate('contoh')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs sm:text-sm font-semibold text-white flex items-center gap-2 shadow-sm">
+                                        Lihat Contoh Soal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                       </button>`
+                                }
+                            </div>
+                        </article>
+                    </div>
+                `;
+            },
+
+            // ==================== RENDER HALAMAN CONTOH SOAL BERTAHAP ====================
+            renderContohSoal() {
+                return `
+                    <div class="max-w-4xl mx-auto space-y-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">Contoh Soal & Pembahasan Bertahap</h2>
+                            <p class="text-sm text-slate-600">Pelajari pola penyelesaian soal Informatika langkah demi langkah sebelum mengerjakan simulasi ujian mandiri.</p>
+                        </div>
+
+                        <div class="space-y-6">
+                            ${CONTOH_SOAL_DATA.map((item, idx) => `
+                                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                                    <div class="p-6">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                            <span class="px-3 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold">Contoh #${idx + 1} • ${item.kategori}</span>
+                                            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">Level: ${item.tingkat}</span>
+                                        </div>
+                                        <div class="text-slate-800 text-sm sm:text-base leading-relaxed font-medium mb-4">
+                                            ${item.soal}
+                                        </div>
+
+                                        <button onclick="app.toggleStepSolution('${item.id}')" id="btn-sol-${item.id}" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-4 py-2.5 rounded-xl transition-colors">
+                                            <i data-lucide="eye" class="w-4 h-4"></i> Tampilkan Pembahasan Bertahap
+                                        </button>
+                                    </div>
+
+                                    <!-- Panel Pembahasan Bertahap (Accordion) -->
+                                    <div id="sol-${item.id}" class="hidden bg-slate-50 border-t border-slate-200 p-6 space-y-4">
+                                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Langkah Penyelesaian Sistematis:</h4>
+                                        <div class="space-y-3">
+                                            ${item.langkah.map(step => `
+                                                <div class="bg-white p-4 rounded-xl border border-slate-200">
+                                                    <div class="font-bold text-sm text-brand-700 mb-1">${step.judul}</div>
+                                                    <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">${step.isi}</div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl flex items-start gap-3">
+                                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                                            <div class="text-sm font-bold text-emerald-900">${item.jawabanAkhir}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            },
+
+            toggleStepSolution(id) {
+                const panel = document.getElementById(`sol-${id}`);
+                const btn = document.getElementById(`btn-sol-${id}`);
+                const isHidden = panel.classList.contains('hidden');
+
+                if (isHidden) {
+                    panel.classList.remove('hidden');
+                    btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i> Sembunyikan Pembahasan`;
+                } else {
+                    panel.classList.add('hidden');
+                    btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i> Tampilkan Pembahasan Bertahap`;
+                }
+                if (window.lucide) lucide.createIcons();
+            },
+
+            // ==================== LOGIKA & RENDER HALAMAN LATIHAN SOAL (QUIZ ENGINE) ====================
+            // Fungsi Fisher-Yates Shuffle untuk mengacak urutan array secara adil
+            shuffleArray(array) {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            },
+
+            // Memulai sesi latihan (Normal 20/30/40 soal atau Remedial soal salah)
+            startQuiz(mode = 'normal', count = 20) {
+                let sourcePool = [];
+
+                if (mode === 'remedial') {
+                    if (this.state.soalSalahIds.length === 0) {
+                        this.showToast('Tidak ada soal salah yang tersimpan untuk diulang.', 'info');
+                        return;
+                    }
+                    sourcePool = BANK_SOAL.filter(q => this.state.soalSalahIds.includes(q.id));
+                } else {
+                    sourcePool = [...BANK_SOAL];
+                }
+
+                // 1. Acak urutan soal
+                const shuffledQuestions = this.shuffleArray(sourcePool).slice(0, mode === 'remedial' ? sourcePool.length : count);
+
+                // 2. Acak pilihan jawaban pada setiap soal sambil melacak indeks jawaban yang benar
+                const preparedQuestions = shuffledQuestions.map(q => {
+                    const correctText = q.pilihan[q.jawaban];
+                    const shuffledOptions = this.shuffleArray(q.pilihan);
+                    const newCorrectIndex = shuffledOptions.indexOf(correctText);
+
+                    return {
+                        id: q.id,
+                        bab: q.bab,
+                        pertanyaan: q.pertanyaan,
+                        pilihan: shuffledOptions,
+                        correctIndex: newCorrectIndex,
+                        pembahasan: q.pembahasan
+                    };
+                });
+
+                this.state.quiz = {
+                    active: true,
+                    finished: false,
+                    mode: mode,
+                    questions: preparedQuestions,
+                    currentIndex: 0,
+                    userAnswers: {},
+                    score: 0
+                };
+
+                this.navigate('latihan');
+            },
+
+            selectAnswer(optionIndex) {
+                const idx = this.state.quiz.currentIndex;
+                this.state.quiz.userAnswers[idx] = optionIndex;
+                this.navigate('latihan');
+            },
+
+            goToQuestion(index) {
+                if (index >= 0 && index < this.state.quiz.questions.length) {
+                    this.state.quiz.currentIndex = index;
+                    this.navigate('latihan');
+                }
+            },
+
+            confirmFinishQuiz() {
+                const total = this.state.quiz.questions.length;
+                const answeredCount = Object.keys(this.state.quiz.userAnswers).length;
+                const unanswered = total - answeredCount;
+
+                const msg = unanswered > 0
+                    ? `Masih ada ${unanswered} soal yang belum Anda jawab. Yakin ingin menyelesaikan dan mengoreksi jawaban sekarang?`
+                    : 'Semua soal telah dijawab. Selesaikan ujian dan lihat hasil serta pembahasan sekarang?';
+
+                this.showConfirm('Selesaikan Latihan Soal?', msg, () => {
+                    this.finishQuiz();
+                });
+            },
+
+            finishQuiz() {
+                const quiz = this.state.quiz;
+                let correctCount = 0;
+                const currentWrongIds = [];
+                const currentCorrectIds = [];
+
+                quiz.questions.forEach((q, idx) => {
+                    const userAns = quiz.userAnswers[idx];
+                    if (userAns === q.correctIndex) {
+                        correctCount++;
+                        currentCorrectIds.push(q.id);
+                    } else {
+                        currentWrongIds.push(q.id);
+                    }
+                });
+
+                const total = quiz.questions.length;
+                const finalScore = Math.round((correctCount / total) * 100);
+
+                quiz.active = false;
+                quiz.finished = true;
+                quiz.score = finalScore;
+
+                // Perbarui daftar soal salah di penyimpanan lokal
+                // Hapus soal yang sekarang sudah dijawab benar, dan tambahkan soal yang baru saja salah
+                let updatedWrongIds = this.state.soalSalahIds.filter(id => !currentCorrectIds.includes(id));
+                currentWrongIds.forEach(id => {
+                    if (!updatedWrongIds.includes(id)) updatedWrongIds.push(id);
+                });
+                this.state.soalSalahIds = updatedWrongIds;
+
+                // Simpan ke riwayat ujian
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                this.state.riwayatUjian.push({
+                    tanggal: dateStr,
+                    mode: quiz.mode === 'remedial' ? 'Ulang Soal Salah' : 'Simulasi Reguler',
+                    totalSoal: total,
+                    benar: correctCount,
+                    salah: total - correctCount,
+                    skor: finalScore
+                });
+
+                this.saveProgress();
+                this.navigate('latihan');
+                this.showToast(`Ujian selesai! Nilai Anda: ${finalScore}`);
+            },
+
+            cancelQuiz() {
+                this.showConfirm(
+                    'Batalkan Sesi Ujian?',
+                    'Progres pengerjaan pada sesi ini tidak akan disimpan.',
+                    () => {
+                        this.state.quiz.active = false;
+                        this.state.quiz.finished = false;
+                        this.navigate('latihan');
+                    }
+                );
+            },
+
+            renderLatihan() {
+                const quiz = this.state.quiz;
+
+                // TAMPILAN 1: SEDANG MENGERJAKAN UJIAN
+                if (quiz.active) {
+                    const q = quiz.questions[quiz.currentIndex];
+                    const total = quiz.questions.length;
+                    const selectedOption = quiz.userAnswers[quiz.currentIndex];
+                    const letters = ['A', 'B', 'C', 'D'];
+                    const answeredCount = Object.keys(quiz.userAnswers).length;
+
+                    return `
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <!-- Area Soal Utama -->
+                            <div class="lg:col-span-8 space-y-4">
+                                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                                    <!-- Header Soal -->
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                                        <div class="flex items-center gap-2">
+                                            <span class="bg-brand-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Soal ${quiz.currentIndex + 1} / ${total}</span>
+                                            <span class="bg-slate-100 text-slate-600 font-semibold text-xs px-3 py-1.5 rounded-lg">${q.bab}</span>
+                                        </div>
+                                        <button onclick="app.cancelQuiz()" class="text-xs font-semibold text-slate-400 hover:text-rose-600">Keluar Sesi</button>
+                                    </div>
+
+                                    <!-- Teks Pertanyaan -->
+                                    <div class="text-slate-900 font-semibold text-base sm:text-lg leading-relaxed mb-6 whitespace-pre-line">${q.pertanyaan}</div>
+
+                                    <!-- Pilihan Jawaban (Diacak) -->
+                                    <div class="space-y-3">
+                                        ${q.pilihan.map((opt, i) => {
+                                            const isSelected = selectedOption === i;
+                                            return `
+                                                <button onclick="app.selectAnswer(${i})" class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 ${isSelected ? 'border-brand-600 bg-brand-50/70 text-brand-900 shadow-sm' : 'border-slate-200 hover:border-brand-300 hover:bg-slate-50 text-slate-700'}">
+                                                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${isSelected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                                        ${letters[i]}
+                                                    </span>
+                                                    <span class="text-sm sm:text-base font-medium pt-0.5">${opt}</span>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+
+                                    <!-- Navigasi Prev / Next -->
+                                    <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                                        <button onclick="app.goToQuestion(${quiz.currentIndex - 1})" ${quiz.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2">
+                                            <i data-lucide="chevron-left" class="w-4 h-4"></i> Sebelumnya
+                                        </button>
+
+                                        ${quiz.currentIndex < total - 1
+                                            ? `<button onclick="app.goToQuestion(${quiz.currentIndex + 1})" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-sm font-semibold text-white flex items-center gap-2 shadow-sm">
+                                                Selanjutnya <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                               </button>`
+                                            : `<button onclick="app.confirmFinishQuiz()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white flex items-center gap-2 shadow-sm">
+                                                <i data-lucide="check-circle" class="w-4 h-4"></i> Selesai & Koreksi
+                                               </button>`
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sidebar Navigasi Nomor Soal -->
+                            <aside class="lg:col-span-4 space-y-4">
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h3 class="font-bold text-slate-900 text-sm">Navigasi Nomor Soal</h3>
+                                        <span class="text-xs font-semibold text-brand-600">${answeredCount}/${total} Terjawab</span>
+                                    </div>
+                                    <div class="grid grid-cols-5 gap-2 mb-5">
+                                        ${quiz.questions.map((_, idx) => {
+                                            const isCurrent = idx === quiz.currentIndex;
+                                            const isAnswered = quiz.userAnswers[idx] !== undefined;
+                                            let btnClass = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                                            if (isCurrent) btnClass = 'ring-2 ring-brand-600 bg-white text-brand-700 font-extrabold';
+                                            else if (isAnswered) btnClass = 'bg-brand-600 text-white font-bold';
+
+                                            return `
+                                                <button onclick="app.goToQuestion(${idx})" class="h-10 rounded-xl text-xs font-semibold transition-all ${btnClass}">
+                                                    ${idx + 1}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                    <button onclick="app.confirmFinishQuiz()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                                        <i data-lucide="send" class="w-4 h-4"></i> Kumpulkan Jawaban
+                                    </button>
+                                </div>
+                            </aside>
+                        </div>
+                    `;
+                }
+
+                // TAMPILAN 2: HASIL KOREKSI & PEMBAHASAN LENGKAP SETELAH SELESAI
+                if (quiz.finished) {
+                    const total = quiz.questions.length;
+                    let correctCount = 0;
+                    quiz.questions.forEach((q, idx) => {
+                        if (quiz.userAnswers[idx] === q.correctIndex) correctCount++;
+                    });
+                    const wrongCount = total - correctCount;
+                    const letters = ['A', 'B', 'C', 'D'];
+                    const predikat = quiz.score >= 85 ? 'Sangat Memuaskan!' : quiz.score >= 75 ? 'Tuntas (Lulus KKM)' : 'Perlu Latihan Lagi';
+
+                    return `
+                        <div class="max-w-4xl mx-auto space-y-6">
+                            <!-- Kartu Skor Akhir -->
+                            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-md text-center">
+                                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl ${quiz.score >= 75 ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'} mb-4">
+                                    <i data-lucide="${quiz.score >= 75 ? 'award' : 'target'}" class="w-8 h-8"></i>
+                                </div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">${predikat}</h2>
+                                <p class="text-sm text-slate-500 mb-6">Koreksi otomatis selesai dan progres telah disimpan ke perangkat Anda.</p>
+
+                                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+                                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <div class="text-xs font-semibold text-slate-500 uppercase">Nilai Akhir</div>
+                                        <div class="text-3xl font-extrabold text-brand-600 mt-1">${quiz.score}</div>
+                                    </div>
+                                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                                        <div class="text-xs font-semibold text-emerald-700 uppercase">Benar</div>
+                                        <div class="text-3xl font-extrabold text-emerald-600 mt-1">${correctCount}</div>
+                                    </div>
+                                    <div class="bg-rose-50 p-4 rounded-2xl border border-rose-100">
+                                        <div class="text-xs font-semibold text-rose-700 uppercase">Salah</div>
+                                        <div class="text-3xl font-extrabold text-rose-600 mt-1">${wrongCount}</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-center gap-3">
+                                    <button onclick="app.state.quiz.finished = false; app.navigate('latihan')" class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm flex items-center gap-2">
+                                        <i data-lucide="rotate-cw" class="w-4 h-4"></i> Latihan Sesi Baru
+                                    </button>
+                                    ${this.state.soalSalahIds.length > 0 ? `
+                                        <button onclick="app.startQuiz('remedial')" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm flex items-center gap-2">
+                                            <i data-lucide="repeat" class="w-4 h-4"></i> Ulangi Soal yang Salah (${this.state.soalSalahIds.length} Soal)
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Review & Pembahasan Setiap Nomor -->
+                            <div class="space-y-4">
+                                <h3 class="text-lg font-bold text-slate-900 px-1">Pembahasan Lengkap Setiap Nomor</h3>
+                                ${quiz.questions.map((q, idx) => {
+                                    const userAns = quiz.userAnswers[idx];
+                                    const isCorrect = userAns === q.correctIndex;
+
+                                    return `
+                                        <div class="bg-white p-6 rounded-2xl border-l-4 ${isCorrect ? 'border-l-emerald-500 border-slate-200' : 'border-l-rose-500 border-slate-200'} border shadow-sm">
+                                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                                <span class="text-xs font-bold text-slate-500">Nomor ${idx + 1} • ${q.bab}</span>
+                                                ${isCorrect
+                                                    ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg"><i data-lucide="check" class="w-3.5 h-3.5"></i> Jawaban Benar</span>`
+                                                    : `<span class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg"><i data-lucide="x" class="w-3.5 h-3.5"></i> Jawaban Salah</span>`
+                                                }
+                                            </div>
+                                            <p class="font-semibold text-slate-900 text-sm sm:text-base mb-4 whitespace-pre-line">${q.pertanyaan}</p>
+
+                                            <div class="space-y-2 mb-4 text-sm">
+                                                ${q.pilihan.map((opt, optIdx) => {
+                                                    const isUserChoice = userAns === optIdx;
+                                                    const isRightChoice = q.correctIndex === optIdx;
+                                                    let style = 'bg-slate-50 border-slate-200 text-slate-600';
+                                                    let badge = '';
+
+                                                    if (isRightChoice) {
+                                                        style = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+                                                        badge = '<span class="ml-auto text-xs font-bold text-emerald-700">Kunci Jawaban</span>';
+                                                    } else if (isUserChoice && !isRightChoice) {
+                                                        style = 'bg-rose-50 border-rose-400 text-rose-900 font-semibold';
+                                                        badge = '<span class="ml-auto text-xs font-bold text-rose-700">Pilihan Anda</span>';
+                                                    }
+
+                                                    return `
+                                                        <div class="p-3 rounded-xl border flex items-center gap-3 ${style}">
+                                                            <span class="font-bold">${letters[optIdx]}.</span>
+                                                            <span>${opt}</span>
+                                                            ${badge}
+                                                        </div>
+                                                    `;
+                                                }).join('')}
+                                                ${userAns === undefined ? `<p class="text-xs font-semibold text-rose-600 italic">* Anda tidak menjawab soal ini.</p>` : ''}
+                                            </div>
+
+                                            <div class="bg-blue-50/70 border border-blue-100 p-4 rounded-xl text-xs sm:text-sm text-slate-700">
+                                                <span class="font-bold text-brand-700 block mb-1">Pembahasan:</span>
+                                                ${q.pembahasan}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // TAMPILAN 3: LOBBY PENGATURAN LATIHAN SOAL (PILIH 20, 30, 40 SOAL / REMEDIAL)
+                const jumlahSalah = this.state.soalSalahIds.length;
+
+                return `
+                    <div class="max-w-4xl mx-auto space-y-6">
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center">
+                                    <i data-lucide="file-check-2" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Simulasi Ujian & Bank Soal</h2>
+                                    <p class="text-xs sm:text-sm text-slate-500">Total tersedia <strong>${BANK_SOAL.length} soal</strong> • Urutan soal & pilihan jawaban diacak otomatis setiap sesi.</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                                <!-- Pilihan 20 Soal -->
+                                <div class="border border-slate-200 hover:border-brand-500 rounded-2xl p-5 flex flex-col justify-between transition-all bg-slate-50/50 hover:bg-white hover:shadow-md">
+                                    <div>
+                                        <span class="inline-block px-2.5 py-1 rounded-lg bg-blue-100 text-brand-700 text-xs font-bold mb-3">Latihan Cepat</span>
+                                        <h3 class="text-2xl font-extrabold text-slate-900 mb-1">20 Soal</h3>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-5">Cocok untuk evaluasi harian singkat mencakup 5 bab Informatika kelas 11.</p>
+                                    </div>
+                                    <button onclick="app.startQuiz('normal', 20)" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-colors shadow-sm">
+                                        Mulai 20 Soal
+                                    </button>
+                                </div>
+
+                                <!-- Pilihan 30 Soal -->
+                                <div class="border-2 border-brand-500 rounded-2xl p-5 flex flex-col justify-between transition-all bg-white shadow-md relative">
+                                    <span class="absolute -top-3 right-4 bg-brand-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Rekomendasi</span>
+                                    <div>
+                                        <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold mb-3">Latihan Menengah</span>
+                                        <h3 class="text-2xl font-extrabold text-slate-900 mb-1">30 Soal</h3>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-5">Simulasi standar Penilaian Tengah Semester (PTS) dengan variasi soal analisis.</p>
+                                    </div>
+                                    <button onclick="app.startQuiz('normal', 30)" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-colors shadow-sm">
+                                        Mulai 30 Soal
+                                    </button>
+                                </div>
+
+                                <!-- Pilihan 40 Soal -->
+                                <div class="border border-slate-200 hover:border-brand-500 rounded-2xl p-5 flex flex-col justify-between transition-all bg-slate-50/50 hover:bg-white hover:shadow-md">
+                                    <div>
+                                        <span class="inline-block px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 text-xs font-bold mb-3">Try Out Lengkap</span>
+                                        <h3 class="text-2xl font-extrabold text-slate-900 mb-1">40 Soal</h3>
+                                        <p class="text-xs text-slate-600 leading-relaxed mb-5">Simulasi penuh Penilaian Akhir Semester (PAS) untuk menguji ketahanan dan ketelitian.</p>
+                                    </div>
+                                    <button onclick="app.startQuiz('normal', 40)" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-colors shadow-sm">
+                                        Mulai 40 Soal
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kartu Khusus Fitur Mengulang Soal yang Salah -->
+                        <div class="bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200 p-6 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="repeat" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">Mode Perbaikan: Ulangi Soal yang Salah</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                                        ${jumlahSalah > 0
+                                            ? `Anda memiliki <strong>${jumlahSalah} soal</strong> yang sebelumnya dijawab salah. Kerjakan kembali hingga seluruhnya tuntas!`
+                                            : 'Hebat! Saat ini Anda tidak memiliki catatan soal yang salah. Kerjakan latihan di atas untuk menguji kemampuan Anda.'
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                            <button onclick="app.startQuiz('remedial')" ${jumlahSalah === 0 ? 'disabled' : ''} class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shrink-0 transition-colors shadow-sm">
+                                Ulangi ${jumlahSalah} Soal Salah
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // Jalankan inisialisasi aplikasi setelah DOM siap
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>

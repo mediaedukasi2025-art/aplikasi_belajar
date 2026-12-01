@@ -4,118 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ruang Belajar Informatika - Kelas 11 SMA</title>
-    <script src="https://tailwindcss.com"></script>
+    <link href="https://jsdelivr.net" rel="stylesheet">
     <link href="https://googleapis.com" rel="stylesheet">
-    <script src="https://unpkg.com"></script>
     <script src="https://jsdelivr.net"></script>
     <script src="https://jsdelivr.net"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#1e3a8a',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .hero-banner { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #4338ca 100%); border-radius: 1.5rem; }
+        .nav-pill-custom { border-radius: 0.65rem; font-weight: 600; font-size: 0.875rem; padding: 0.5rem 1rem; border: none; background: transparent; color: #475569; transition: all 0.2s; }
+        .nav-pill-custom:hover { color: #0f172a; background: #e2e8f0; }
+        .nav-pill-custom.active { background: #ffffff; color: #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .card-hover { transition: all 0.2s ease; cursor: pointer; }
+        .card-hover:hover { transform: translateY(-2px); border-color: #3b82f6 !important; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.08); }
+        .editor-textarea { background-color: #0f172a; color: #34d399; border: none; width: 100%; padding: 1rem; font-size: 0.875rem; line-height: 1.6; resize: vertical; outline: none; }
+        .output-box { background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 0.75rem; padding: 0.875rem; min-height: 75px; white-space: pre-wrap; font-size: 0.875rem; margin: 0; }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-600 selection:text-white">
+<body>
 
-    <!-- ==================== HEADER / NAVBAR ==================== -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-brand-500/20">
-                    <i data-lucide="cpu" class="w-6 h-6"></i>
-                </div>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-md bg-white border-bottom sticky-top shadow-sm py-2">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="#" onclick="app.navigate('home'); return false;">
+                <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center fw-bold" style="width:40px;height:40px;font-size:1.1rem;">&lt;/&gt;</div>
                 <div>
-                    <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Ruang Belajar <span class="text-brand-600">Informatika</span></h1>
-                    <p class="text-xs text-slate-500 font-medium">Kurikulum Merdeka • Kelas 11 SMA</p>
+                    <div class="fw-bold text-dark lh-sm fs-6">Ruang Belajar <span class="text-primary">Informatika</span></div>
+                    <div class="text-muted" style="font-size:0.72rem;">Kurikulum Merdeka • Kelas 11 SMA</div>
+                </div>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-center" id="mainNav">
+                <div class="bg-light p-1 rounded-3 d-flex flex-column flex-md-row gap-1 my-2 my-md-0">
+                    <button onclick="app.navigate('home')" id="nav-home" class="nav-pill-custom active">Beranda</button>
+                    <button onclick="app.navigate('materi')" id="nav-materi" class="nav-pill-custom">Materi Belajar</button>
+                    <button onclick="app.navigate('contoh')" id="nav-contoh" class="nav-pill-custom">Contoh & Pembahasan</button>
+                    <button onclick="app.navigate('latihan')" id="nav-latihan" class="nav-pill-custom">Latihan Soal</button>
                 </div>
             </div>
 
-            <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-                <button onclick="app.navigate('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Beranda</button>
-                <button onclick="app.navigate('materi')" id="nav-materi" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Materi Belajar</button>
-                <button onclick="app.navigate('contoh')" id="nav-contoh" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Contoh & Pembahasan</button>
-                <button onclick="app.navigate('latihan')" id="nav-latihan" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Latihan Soal</button>
-            </nav>
-
-            <div class="flex items-center gap-2">
-                <div class="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-xl text-xs font-semibold">
-                    <i data-lucide="award" class="w-4 h-4"></i>
-                    <span id="header-progress-text">0% Progres</span>
-                </div>
-                <button onclick="app.toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Menu">
-                    <i data-lucide="menu" class="w-6 h-6"></i>
-                </button>
+            <div class="d-none d-md-block">
+                <span id="header-progress-text" class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-3 fw-semibold">
+                    0% Progres
+                </span>
             </div>
         </div>
+    </nav>
 
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
-            <button onclick="app.navigate('home'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
-                <i data-lucide="home" class="w-4 h-4 text-brand-600"></i> Beranda & Progres
-            </button>
-            <button onclick="app.navigate('materi'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
-                <i data-lucide="book-open" class="w-4 h-4 text-brand-600"></i> Materi Lengkap
-            </button>
-            <button onclick="app.navigate('contoh'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
-                <i data-lucide="lightbulb" class="w-4 h-4 text-brand-600"></i> Contoh Soal Bertahap
-            </button>
-            <button onclick="app.navigate('latihan'); app.toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-3">
-                <i data-lucide="check-square" class="w-4 h-4 text-brand-600"></i> Ujian & Bank Soal (25 Soal)
-            </button>
-        </div>
-    </header>
+    <!-- KONTEN UTAMA -->
+    <main id="main-content" class="container my-4 flex-grow-1"></main>
 
-    <!-- ==================== TOAST & MODAL ==================== -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                    <i data-lucide="alert-circle" class="w-6 h-6"></i>
-                </div>
-                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
-            </div>
-            <p id="modal-message" class="text-slate-600 text-sm leading-relaxed mb-6">Apakah Anda yakin?</p>
-            <div class="flex justify-end gap-3">
-                <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Batal</button>
-                <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-sm">Ya, Lanjutkan</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== KONTEN UTAMA ==================== -->
-    <main id="main-content" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
-
-    <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-white border-t border-slate-200 mt-auto">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-700">Ruang Belajar Informatika SMA Kelas 11</span>
-                <span>•</span>
-                <span>Dilengkapi Lab Praktik Python Interaktif</span>
-            </div>
-            <div>Progres tersimpan otomatis di browser Anda.</div>
+    <!-- FOOTER -->
+    <footer class="bg-white border-top py-3 mt-auto">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center text-muted small gap-2">
+            <span><strong>Ruang Belajar Informatika SMA Kelas 11</strong> • Dilengkapi Lab Praktik Python Interaktif</span>
+            <span>Progres tersimpan otomatis di browser Anda.</span>
         </div>
     </footer>
 
-    <!-- ==================== LOGIKA & DATA APLIKASI ==================== -->
+    <script src="https://jsdelivr.net"></script>
     <script>
         const PYTHON_PRESETS = {
             dasar: [
@@ -139,7 +90,7 @@
                 "    total = sum(daftar_nilai)",
                 "    return total / len(daftar_nilai)",
                 "",
-                "nilai_kelas = [80, 90, 75, 85, 95]",
+                "nilai_kelas = [80, 92, 75, 88, 95]",
                 "rata = hitung_rata_rata(nilai_kelas)",
                 "",
                 "print('Daftar Nilai:', nilai_kelas)",
@@ -163,7 +114,48 @@
         };
 
         const PYTHON_EDITOR_COMPONENT = `
-        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mt-8">
-            <div class="bg-slate-800 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4 border">
+            <div class="bg-dark text-white px-3 py-2.5 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rounded-circle bg-danger d-inline-block" style="width:11px;height:11px;"></span>
+                    <span class="rounded-circle bg-warning d-inline-block" style="width:11px;height:11px;"></span>
+                    <span class="rounded-circle bg-success d-inline-block" style="width:11px;height:11px;"></span>
+                    <span class="ms-2 font-mono small fw-semibold">Lab Praktik Python Interaktif</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <select id="python-preset-select" onchange="pythonLab.loadPreset(this.value)" class="form-select form-select-sm bg-secondary text-white border-0" style="width:auto;">
+                        <option value="dasar">Contoh 1: Dasar & Loop</option>
+                        <option value="list_fungsi">Contoh 2: Fungsi & List</option>
+                        <option value="input_interaktif">Contoh 3: Input Pengguna</option>
+                    </select>
+                    <button type="button" onclick="pythonLab.reset()" class="btn btn-sm btn-outline-light">Reset</button>
+                    <button type="button" onclick="pythonLab.run()" class="btn btn-sm btn-success fw-semibold px-3">▶ Jalankan Kode</button>
+                </div>
+            </div>
+            <textarea id="python-editor-input" rows="12" spellcheck="false" class="editor-textarea font-mono">${PYTHON_PRESETS.dasar}</textarea>
+            <div class="bg-light p-3 border-top">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-secondary text-uppercase">Hasil Output Program:</span>
+                    <span class="text-muted" style="font-size:0.75rem;">Mendukung print(), loop, if-else, list, fungsi, & input()</span>
+                </div>
+                <pre id="python-editor-output" class="output-box font-mono text-dark">Klik tombol hijau "Jalankan Kode" di atas untuk melihat hasil...</pre>
+            </div>
+        </div>`;
+
+        const pythonLab = {
+            loadPreset(key) {
+                const codeEl = document.getElementById('python-editor-input');
+                const outputEl = document.getElementById('python-editor-output');
+                if (codeEl && PYTHON_PRESETS[key]) codeEl.value = PYTHON_PRESETS[key];
+                if (outputEl) {
+                    outputEl.className = "output-box font-mono text-dark";
+                    outputEl.textContent = 'Contoh kode dimuat. Klik "Jalankan Kode" untuk melihat hasil...';
+                }
+            },
+            run() {
+                const codeEl = document.getElementById('python-editor-input');
+                const outputEl = document.getElementById('python-editor-output');
+                if (!codeEl || !outputEl) return;
+
+                if (typeof Sk === 'undefined') {
+                    outputEl.className = "output-box font-mono text-danger bg-danger-subtle";
